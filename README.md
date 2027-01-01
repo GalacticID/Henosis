@@ -125,6 +125,10 @@ To add a language, copy `lang/en.json` to `%APPDATA%\Henosis\lang\<code>.json`, 
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how to add features, and for how releases are published.
 
+## AI disclosure
+
+This project is built with AI assistance. Not everything has been reviewed or tested yet.
+
 ## License
 
 Code: [MIT](LICENSE). Montserrat font: [SIL OFL](assets/fonts/OFL.txt). Inter font: [SIL OFL](assets/fonts/Inter-LICENSE.txt). Noto Color Emoji (downloaded pack) and [Plus Jakarta Sans](assets/fonts/PlusJakartaSans-OFL.txt): SIL OFL. Platform logos are trademarks of their owners.

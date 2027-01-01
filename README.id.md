@@ -125,6 +125,10 @@ Menambah bahasa: salin `lang/en.json` menjadi `%APPDATA%\Henosis\lang\<kode>.jso
 
 Cara menambah fitur dan cara merilis ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Pengungkapan AI
+
+Proyek ini dibuat dengan bantuan AI. Belum semua bagian diperiksa atau diuji.
+
 ## Lisensi
 
 Kode: [MIT](LICENSE). Font Montserrat: [SIL OFL](assets/fonts/OFL.txt). Font Inter: [SIL OFL](assets/fonts/Inter-LICENSE.txt). Noto Color Emoji (paket unduhan) dan [Plus Jakarta Sans](assets/fonts/PlusJakartaSans-OFL.txt): SIL OFL. Logo platform adalah merek milik pemiliknya.
