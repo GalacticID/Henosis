@@ -15,7 +15,7 @@ jobs:
       HENOSIS_RELAY: ${{ secrets.HENOSIS_RELAY || vars.HENOSIS_RELAY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.101.0  # dikunci supaya hasil build tidak berubah sendiri
         with:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2

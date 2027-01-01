@@ -272,20 +272,6 @@ pub fn fallback_fonts(ctx: &egui::Context) {
     ]);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn notes_and_japanese_are_detected() {
-        assert_eq!(split_note("Tako (webhook)"), ("Tako", " (webhook)"));
-        assert_eq!(split_note("Gift (3) baru"), ("Gift (3) baru", ""));
-        assert_eq!(split_note("(x)"), ("(x)", ""));
-        assert!(needs_japanese_font('こ') && needs_japanese_font('好'));
-        assert!(!needs_japanese_font('a') && !needs_japanese_font('안'));
-    }
-}
-
 pub fn bold(size: f32) -> egui::FontId {
     egui::FontId::new(size, FontFamily::Name("bold".into()))
 }
@@ -791,5 +777,19 @@ fn paint_icon(p: &egui::Painter, icon: Icon, r: Rect, color: Color32) {
             line(&[(0.18, 0.18), (0.82, 0.82)]);
             line(&[(0.82, 0.18), (0.18, 0.82)]);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn notes_and_japanese_are_detected() {
+        assert_eq!(split_note("Tako (webhook)"), ("Tako", " (webhook)"));
+        assert_eq!(split_note("Gift (3) baru"), ("Gift (3) baru", ""));
+        assert_eq!(split_note("(x)"), ("(x)", ""));
+        assert!(needs_japanese_font('こ') && needs_japanese_font('好'));
+        assert!(!needs_japanese_font('a') && !needs_japanese_font('안'));
     }
 }
