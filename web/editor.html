@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor Overlay</title>
+<style>
+@font-face{font-family:Montserrat;src:url(/font.ttf)}
+body{margin:0;font-family:Montserrat,sans-serif;background:#050505;color:#ffffff;display:flex;flex-wrap:wrap;gap:16px;padding:16px}
+form{display:flex;flex-direction:column;gap:10px;width:300px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input[type=number],input[type=text],select{width:130px;background:#0a0a0b;color:inherit;border:1px solid #42006b;padding:4px;border-radius:4px}
+iframe{flex:1;min-width:300px;height:85vh;border:1px solid #42006b;background:repeating-conic-gradient(#333 0 25%,#444 0 50%) 0 0/24px 24px}
+code{word-break:break-all;background:#0a0a0b;padding:6px;display:block}
+</style></head><body>
+<form id="f">
+  <h2 data-t="title"></h2>
+  <label><span data-t="target"></span><select id="target"><option value="chat" data-t="target_chat"></option><option value="alert" data-t="target_alert"></option></select></label>
+  <label><span data-t="language"></span><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+  <label><span data-t="theme"></span><select name="theme">
+    <option value="classic" data-only="alert" data-t="theme_classic"></option>
+    <option value="spreadsheet">Spreadsheet</option><option value="bubble">Bubble</option><option value="minimal">Minimal</option>
+    <option value="neon">Neon</option><option value="card">Card</option><option value="terminal">Terminal</option><option value="glass">Glass</option><option value="pill">Pill</option></select></label>
+  <label><span data-t="font_size"></span><input type="number" name="font_size" min="10" max="72"></label>
+  <label data-only="chat"><span data-t="max_messages"></span><input type="number" name="max_messages" min="1" max="100"></label>
+  <label data-only="chat"><span data-t="fade"></span><input type="number" name="fade_seconds" min="0" max="600"></label>
+  <label><span data-t="accent"></span><input type="color" name="accent"></label>
+  <label><span data-t="text_color"></span><input type="color" name="text_color"></label>
+  <label><span data-t="show_platform"></span><input type="checkbox" name="show_platform"></label>
+  <label data-only="alert"><span data-t="show_alerts"></span><input type="checkbox" name="show_alerts"></label>
+  <label data-only="alert"><span data-t="alert_seconds"></span><input type="number" name="alert_seconds" min="1" max="60"></label>
+  <label data-only="chat"><span data-t="align_bottom"></span><input type="checkbox" name="align_bottom"></label>
+  <label data-only="chat"><span data-t="alerts_in_chat"></span><input type="checkbox" name="alerts_in_chat"></label>
+  <label data-only="alert"><span data-t="alert_position"></span><select name="alert_position"><option value="top" data-t="top"></option><option value="center" data-t="center"></option><option value="bottom" data-t="bottom"></option></select></label>
+  <label data-only="alert"><span data-t="alert_size"></span><input type="number" name="alert_size" min="10" max="72"></label>
+  <h3 data-t="custom"></h3>
+  <label><span data-t="row_color"></span><input type="text" name="row_color" data-color></label>
+  <label data-only="chat"><span data-t="row_alt_color"></span><input type="text" name="row_alt_color" data-color></label>
+  <label><span data-t="row_opacity"></span><input type="number" name="row_opacity" min="0" max="100" data-optional></label>
+  <label><span data-t="border_color"></span><input type="text" name="border_color" data-color></label>
+  <label><span data-t="border_width"></span><input type="number" name="border_width" min="0" max="10" data-optional></label>
+  <label><span data-t="radius"></span><input type="number" name="radius" min="0" max="40" data-optional></label>
+  <label data-only="chat"><span data-t="gap"></span><input type="number" name="gap" min="0" max="40" data-optional></label>
+  <label><span data-t="name_color"></span><input type="text" name="name_color" data-color></label>
+  <label><span data-t="gift_color"></span><input type="text" name="gift_color" data-color></label>
+  <label><span data-t="font"></span><select name="font"><option value="" data-t="theme_default"></option><option value="inter">Inter</option><option value="montserrat">Montserrat</option><option value="jakarta">Plus Jakarta Sans</option></select></label>
+  <label><span data-t="animate_emotes"></span><input type="checkbox" name="animate_emotes"></label>
+  <label><span data-t="text_outline"></span><input type="checkbox" name="text_outline"></label>
+  <span data-t="url"></span><code id="url"></code>
+  <span data-t="alert_url"></span><code id="alert-url"></code>
+  <span id="status"></span>
+</form>
+<iframe id="preview"></iframe>
+<script>
+const key = new URLSearchParams(location.search).get('k') || '';
+const f = document.getElementById('f'), status_ = document.getElementById('status');
+document.getElementById('url').textContent = location.origin + '/overlay?k=' + key;
+document.getElementById('alert-url').textContent = location.origin + '/alert?k=' + key;
+const target = document.getElementById('target');
+target.value = new URLSearchParams(location.search).get('target') === 'alert' ? 'alert' : 'chat';
+const api = () => '/api/overlay?k=' + key + (target.value === 'alert' ? '&target=alert' : '');
+const T = {
+  id: {title:'Editor Overlay', target:'Yang diedit', target_chat:'Overlay chat', target_alert:'Overlay alert', theme_classic:'Klasik', animate_emotes:'Emote bergerak', language:'Bahasa', theme:'Tema', font_size:'Ukuran huruf', max_messages:'Maks. pesan', fade:'Hilang setelah (detik, 0 = tidak)', accent:'Warna aksen', text_color:'Warna teks', show_platform:'Logo platform', show_alerts:'Alert gift besar', alert_seconds:'Lama alert (detik)', align_bottom:'Rata bawah', alerts_in_chat:'Alert juga di overlay chat', alert_position:'Posisi alert', top:'Atas', center:'Tengah', bottom:'Bawah', alert_size:'Ukuran alert', custom:'Sesuaikan (kosong = ikut tema)', row_color:'Warna baris (#rrggbb)', row_alt_color:'Baris selang-seling', row_opacity:'Kepekatan baris (%)', border_color:'Warna garis', border_width:'Tebal garis', radius:'Kelengkungan sudut', gap:'Jarak antar baris', name_color:'Warna nama', gift_color:'Warna gift', font:'Font', theme_default:'Ikut tema', text_outline:'Bayangan teks', alert_url:'URL alert gift (terpisah):', url:'URL Browser Source untuk overlay chat:', saved:'Tersimpan', failed:'Gagal menyimpan. Aplikasi masih terbuka?'},
+  en: {title:'Overlay Editor', target:'Editing', target_chat:'Chat overlay', target_alert:'Alert overlay', theme_classic:'Classic', animate_emotes:'Animated emotes', language:'Language', theme:'Theme', font_size:'Font size', max_messages:'Max messages', fade:'Fade after (seconds, 0 = never)', accent:'Accent color', text_color:'Text color', show_platform:'Platform logo', show_alerts:'Big gift alert', alert_seconds:'Alert duration (seconds)', align_bottom:'Align to bottom', alerts_in_chat:'Alerts in chat overlay too', alert_position:'Alert position', top:'Top', center:'Center', bottom:'Bottom', alert_size:'Alert size', custom:'Customize (empty = theme)', row_color:'Row color (#rrggbb)', row_alt_color:'Alternate row', row_opacity:'Row opacity (%)', border_color:'Border color', border_width:'Border width', radius:'Corner radius', gap:'Row spacing', name_color:'Name color', gift_color:'Gift color', font:'Font', theme_default:'Theme default', text_outline:'Text shadow', alert_url:'Gift alert URL (separate):', url:'Chat overlay Browser Source URL:', saved:'Saved', failed:'Could not save. Is the app running?'}
+};
+let lang = 'id';
+try { lang = localStorage.getItem('lang') || 'id'; } catch (e) {}
+function translate() {
+  const t = T[lang] || T.id;
+  document.getElementById('lang').value = lang;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+}
+document.getElementById('lang').onchange = e => { lang = e.target.value; try { localStorage.setItem('lang', lang); } catch (x) {} translate(); };
+translate();
+const fields = [...f.elements].filter(e => e.name);
+async function load() {
+  document.querySelectorAll('[data-only]').forEach(e => { e.hidden = e.dataset.only !== target.value; e.style.display = e.hidden ? 'none' : ''; });
+  document.getElementById('preview').src = target.value === 'alert' ? '/alert?demo=1&k=' + key : '/overlay?k=' + key;
+  const cfg = await (await fetch(api())).json();
+  fields.forEach(e => e.type === 'checkbox' ? e.checked = cfg[e.name] : e.value = cfg[e.name] ?? '');
+}
+let timer;
+f.addEventListener('input', ev => {
+  if (!ev.target.name) return;
+  const address = api();
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const body = {};
+    // Kolom "ikut tema" yang dikosongkan dikirim sebagai null.
+    fields.forEach(e => body[e.name] = e.type === 'checkbox' ? e.checked : e.type !== 'number' ? e.value
+      : e.value === '' && 'optional' in e.dataset ? null : Math.max(0, parseInt(e.value) || 0));
+    try {
+      const r = await fetch(address, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      status_.textContent = r.ok ? T[lang].saved : T[lang].failed;
+    } catch (e) { status_.textContent = T[lang].failed; }
+  }, 300);
+});
+target.onchange = () => { clearTimeout(timer); load(); };
+load();
+</script></body></html>

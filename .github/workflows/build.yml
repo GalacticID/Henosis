@@ -1,0 +1,31 @@
+# Setiap push hanya diuji dan dibangun. TIDAK pernah membuat rilis, jadi unduhan
+# dan pembaruan pengguna tidak berubah. Rilis: lihat release.yml.
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # Alamat relay Tako publik. Secret disamarkan di log; variable tidak.
+      HENOSIS_RELAY: ${{ secrets.HENOSIS_RELAY || vars.HENOSIS_RELAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: ./installer/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: henosis-uji-windows-x64
+          path: dist/
+          retention-days: 14

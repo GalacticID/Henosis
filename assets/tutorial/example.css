@@ -1,0 +1,14 @@
+/* Contoh style Henosis. Ubah sesuka hati lalu unggah lewat aplikasi. */
+/* Example Henosis style. Edit freely, then upload it in the app. */
+
+.m {
+  background: rgba(20, 16, 40, 0.9) !important;
+  border-radius: 14px !important;
+  margin-top: 8px !important;
+}
+
+/* Nama pengirim / sender name */
+.n { color: #ffd166 !important; }
+
+/* Pesan gift / gift messages */
+.m.gift { border: 2px solid #ff9f43 !important; }

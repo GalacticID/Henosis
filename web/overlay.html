@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Henosis Overlay</title>
+<style>
+@font-face{font-family:Montserrat;src:url(/font.ttf)}
+@font-face{font-family:Inter;src:url(/chat.ttf)}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:NotoEmoji,Inter,Montserrat,Meiryo,"Yu Gothic UI",sans-serif;color:var(--text,#fff)}
+#list{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding:10px;font-size:var(--size,18px);overflow:hidden}
+.bottom #list{justify-content:flex-end}
+.m{flex:none;display:flex;gap:.5em;align-items:flex-start;padding:.35em .65em;overflow-wrap:anywhere;line-height:1.45;transition:opacity 1s;animation:in var(--anim,0ms) ease-out}
+@keyframes in{from{opacity:0;transform:translateY(.6em)}}
+.t{min-width:0}
+.who{margin-right:.45em;font-weight:600}.n{color:var(--name,#c4c7d4)}
+.a{display:inline-block;font-weight:700;font-size:.8em;margin-right:.45em;padding:0 .55em;border-radius:2em;background:color-mix(in srgb,var(--gift,#ff9f43) 24%,transparent);color:var(--gift,#ff9f43)}
+.p{flex:none;width:1.2em;height:1.2em;margin-top:.12em;object-fit:contain}
+.p.sys{font-weight:700;text-align:center;border-radius:50%;background:#5a6478;color:#fff;font-size:.9em}
+.coin{height:1.05em;width:1.05em;margin-right:.2em;vertical-align:-.15em}
+.role,.emote,.giftimg,.gifticon{vertical-align:middle;object-fit:contain}
+.role{width:1.1em;height:1.1em;margin-right:.3em}.emote{height:1.5em;margin:0 .05em}.giftimg{height:2.2em}.gifticon{height:1.3em}
+.a .giftimg,.a .gifticon{margin-right:.25em}.a .giftimg:last-child,.a .gifticon:last-child{margin-right:0}
+.note{opacity:.62}
+.missing{font-size:.85em}.gone{opacity:0}
+.hi{--hi:var(--accent)}
+
+#alert{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:2;box-sizing:border-box;width:min(92%,520px);margin:0;display:none;gap:.7em;align-items:center;padding:.8em 1em;font-size:var(--alert-size,22px);overflow-wrap:anywhere;animation:pop var(--anim,0ms) cubic-bezier(.2,1.4,.4,1)}
+/* Klasik: kartu gelap bergaris. Tema lain memakai aturan baris di bawah. */
+#alert.classic{border-radius:16px;background:linear-gradient(135deg,rgba(28,22,40,.97),rgba(12,11,15,.97));border:2px solid var(--hi,var(--accent));box-shadow:0 8px 30px #0008,0 0 24px color-mix(in srgb,var(--hi,var(--accent)) 45%,transparent);color:var(--text,#fff)}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.85)}}
+#alert.center{top:calc(50% - 2.5em)}#alert.bottom-pos{top:auto;bottom:16px}
+.alert-only #list{display:none}
+#alert.on{display:flex}#alert .p{width:1.8em;height:1.8em;margin:0}#alert .a{margin:0 0 0 auto;white-space:nowrap;font-size:1em}#alert .giftimg{height:2.6em}#alert .gifticon{height:1.8em}
+
+/* 1. spreadsheet: tabel rapi */
+.spreadsheet .m{background:rgba(12,11,15,.92);border:1px solid #000;border-top:0;box-shadow:inset 3px 0 var(--hi,transparent)}
+.spreadsheet .m:first-child{border-top:1px solid #000}.spreadsheet .m.odd{background:rgba(28,27,31,.92)}
+/* 2. bubble: gelembung percakapan */
+.bubble .m{background:rgba(22,20,28,.92);border-radius:1.3em 1.3em 1.3em .35em;margin-top:.45em;align-self:flex-start;box-shadow:0 4px 14px #0007;border:1px solid var(--hi,#ffffff14)}
+/* 3. minimal: hanya teks */
+.minimal .m{padding:.15em 0;text-shadow:0 0 3px #000,1px 1px 2px #000,0 0 8px #000}
+/* 4. neon */
+.neon .m{margin-top:.55em;background:rgba(10,0,24,.78);border:1px solid var(--hi,var(--accent));border-radius:.6em;box-shadow:0 0 12px color-mix(in srgb,var(--hi,var(--accent)) 70%,transparent),inset 0 0 14px color-mix(in srgb,var(--hi,var(--accent)) 25%,transparent)}
+/* 5. card: kartu terang */
+.card .m{margin-top:.5em;background:#fff;color:#1b1d24;border-radius:.8em;box-shadow:0 6px 18px #0005;border-left:.35em solid var(--hi,var(--accent))}
+.mono .card .p.img{filter:invert(1)}
+.card .n{color:#1b1d24}.card .a{color:#8a4b00;background:#ffe9c7}
+/* 6. terminal */
+.terminal .m{background:rgba(0,0,0,.82);color:#5cff7a;font-family:Consolas,monospace;padding:.1em .6em}.terminal .n{color:#b6ffc4}.terminal .who::after{content:" >"}
+/* 7. glass: kaca buram */
+.glass .m{margin-top:.45em;border-radius:1em;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004,inset 0 1px 0 #ffffff33,inset 3px 0 var(--hi,transparent);text-shadow:0 1px 3px #000a}
+/* 8. pill: nama jadi label berwarna */
+.pill .m{margin-top:.5em;align-self:flex-start;align-items:center;gap:.55em;padding:.25em .9em .25em .35em;border-radius:2em;background:rgba(12,11,15,.9)}
+.pill .who{display:inline-block;padding:0 .7em;border-radius:2em;background:linear-gradient(90deg,var(--hi,var(--accent)),color-mix(in srgb,var(--hi,var(--accent)) 45%,#000))}
+.pill .who .n{color:#fff!important}
+</style><style id="custom"></style><style id="alert-custom"></style><style id="look"></style><style id="alert-look"></style></head><body><div id="list"></div><div id="alert-wrap"><div id="alert" class="classic"></div></div>
+<script src="/common.js"></script>
+<script>
+const list = document.getElementById('list'), wrap = document.getElementById('alert-wrap');
+let cfg = {max_messages: 30, fade_seconds: 0, show_platform: true}, alertCfg = {}, last = 0, count = 0;
+const box = document.getElementById('alert'), queue = [];
+// /alert hanya menampilkan alert gift; /overlay menampilkan chat.
+const alertOnly = location.pathname === '/alert';
+// ?demo=1 dipakai editor: contoh alert tetap tampil supaya perubahan terlihat.
+const demo = alertOnly && new URLSearchParams(location.search).has('demo');
+let showing = false, timer;
+function highlight(node, m) {
+  const c = tint(m);
+  if (c) { node.style.setProperty('--hi', c); }
+}
+function showAlert(m) {
+  box.classList.remove('on');
+  box.dataset.seq = m.seq;
+  box.style.removeProperty('--hi');
+  highlight(box, m);
+  const body = el('span', 't');
+  body.append(author(m), content(m));
+  animate = alertCfg.animate_emotes !== false;
+  box.replaceChildren(...(alertCfg.show_platform === false ? [] : [badge(m.platform)]), body, pill(m));
+  void box.offsetWidth;
+  box.classList.add('on');
+}
+function nextAlert() {
+  const m = queue.shift();
+  showing = !!m;
+  box.classList.remove('on');
+  if (!m) return;
+  showAlert(m);
+  timer = setTimeout(nextAlert, Math.max(1, alertCfg.alert_seconds || 6) * 1000);
+}
+// Riwayat yang dikirim ulang saat tersambung tidak memicu alert.
+function alertsWanted() {
+  return alertOnly ? !!alertCfg.show_alerts : !!cfg.alerts_in_chat;
+}
+function alertFor(m) {
+  if (!alertsWanted() || m.kind !== 'gift' || !shows(alertCfg.hidden, m) || m.backlog || Date.now() - m.time_ms > 15000 || queue.length >= 20) return;
+  queue.push(m);
+  if (!showing) nextAlert();
+}
+const has = v => v !== null && v !== undefined && v !== '';
+const rgba = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+const FONTS = {inter: 'Inter', montserrat: 'Montserrat', jakarta: 'Jakarta'};
+// Pilihan warna/bentuk pengguna; yang kosong mengikuti tema.
+function look(c, scope, row, sheetId) {
+  const alpha = has(c.row_opacity) ? c.row_opacity / 100 : 0.92;
+  const rows = [], add = (sel, body) => rows.push(sel + '{' + body + '}');
+  if (c.row_color) add(row, 'background:' + rgba(c.row_color, alpha));
+  if (c.row_alt_color) add(row + '.odd', 'background:' + rgba(c.row_alt_color, alpha));
+  else if (c.row_color) add(row + '.odd', 'background:' + rgba(c.row_color, alpha * 0.85));
+  if (!c.row_color && has(c.row_opacity)) add(row, 'opacity:' + Math.max(alpha, 0.05));
+  if (has(c.border_width)) add(row, 'border:' + c.border_width + 'px solid ' + (c.border_color || '#000'));
+  else if (c.border_color) add(row, 'border:1px solid ' + c.border_color);
+  if (has(c.radius)) add(row, 'border-radius:' + c.radius + 'px');
+  if (has(c.gap)) add(row, 'margin-top:' + c.gap + 'px');
+  if (c.name_color) add(scope + ' .n', 'color:' + c.name_color);
+  if (c.gift_color) add(scope + ' .a', '--gift:' + c.gift_color + ';color:' + c.gift_color + ';background:color-mix(in srgb,' + c.gift_color + ' 24%,transparent)');
+  if (FONTS[c.font]) add(scope + ',' + row, 'font-family:NotoEmoji,' + FONTS[c.font] + ',Meiryo,sans-serif');
+  if (c.text_outline) add(row, 'text-shadow:0 0 3px #000,1px 1px 2px #000,0 0 6px #000');
+  setSheet(sheetId, rows.join(''));
+}
+function setSheet(id, text) {
+  const sheet = document.getElementById(id);
+  if (sheet.textContent !== text) sheet.textContent = text;
+}
+// Variabel warna tema; kartu terang dan terminal memakai warna teksnya sendiri.
+function colors(node, c) {
+  const s = node.style;
+  s.setProperty('--accent', c.accent || '#7b00c6');
+  if (c.theme !== 'card' && c.theme !== 'terminal' && c.text_color) s.setProperty('--text', c.text_color); else s.removeProperty('--text');
+}
+async function getJson(path) {
+  const r = await fetch(path);
+  return r.ok ? r.json() : null;
+}
+async function config() {
+  await loadStyle();
+  try {
+    const chat = await getJson('/api/overlay?k=' + key);
+    const al = await getJson('/api/overlay?target=alert&k=' + key);
+    if (!chat || !al) return;
+    cfg = chat; alertCfg = al;
+    for (const [id, target] of [['custom', alertOnly ? 'none' : ''], ['alert-custom', 'alert']]) {
+      const css = target === 'none' ? null : await fetch('/custom.css?k=' + key + (target ? '&target=' + target : ''));
+      setSheet(id, css && css.ok ? await css.text() : '');
+    }
+    if (!alertsWanted()) { queue.length = 0; showing = false; clearTimeout(timer); box.classList.remove('on'); }
+    document.body.className = cfg.theme + (cfg.align_bottom ? ' bottom' : '') + (alertOnly ? ' alert-only' : '');
+    // Tema alert berdiri sendiri dari tema chat.
+    document.body.classList.remove(...(alertOnly ? [cfg.theme] : []));
+    wrap.className = alertCfg.theme === 'classic' ? '' : alertCfg.theme;
+    box.className = (alertCfg.theme === 'classic' ? 'classic' : 'm gift') + (box.classList.contains('on') ? ' on' : '') +
+      (alertCfg.alert_position === 'center' ? ' center' : alertCfg.alert_position === 'bottom' ? ' bottom-pos' : '');
+    box.style.setProperty('--alert-size', (alertCfg.alert_size || 22) + 'px');
+    look(cfg, 'body #list', 'body #list .m', 'look');
+    look(alertCfg, '#alert-wrap #alert', '#alert-wrap #alert', 'alert-look');
+    colors(list, cfg); colors(wrap, alertCfg);
+    const s = document.body.style;
+    s.setProperty('--size', cfg.font_size + 'px'); s.setProperty('--anim', (cfg.anim_ms || 0) + 'ms');
+    if (demo && alertsWanted()) showAlert({seq: 1, platform: 'tiktok', kind: 'gift', event: 'gift', user: 'Dewi', note: 'Rose x5', text: '', amount: '5', coins: true, roles: {member: true}});
+  } catch (e) { /* aplikasi sedang tertutup */ }
+}
+function add(m) {
+  if (m.seq <= last || demo) return;
+  last = m.seq;
+  if (m.kind === 'delete') {
+    removeRows(list, m.removed || []);
+    for (let i = queue.length - 1; i >= 0; i--) if (m.removed.includes(queue[i].seq)) queue.splice(i, 1);
+    if (m.removed.includes(Number(box.dataset.seq))) box.classList.remove('on');
+    return;
+  }
+  alertFor(m);
+  if (alertOnly || !shows(cfg.hidden, m)) return;
+  const row = el('div', 'm ' + m.kind + (count++ % 2 ? ' odd' : ''));
+  row.dataset.seq = m.seq;
+  highlight(row, m);
+  if (cfg.show_platform) row.append(badge(m.platform));
+  animate = cfg.animate_emotes !== false;
+  const body = el('span', 't');
+  body.append(author(m));
+  if (m.kind === 'gift') body.append(pill(m), ' ');
+  body.append(content(m));
+  row.append(body);
+  list.append(row);
+  while (list.children.length > cfg.max_messages) list.firstChild.remove();
+  if (cfg.fade_seconds > 0) setTimeout(() => { row.classList.add('gone'); setTimeout(() => row.remove(), 1100); }, cfg.fade_seconds * 1000);
+}
+config().then(() => {
+  const es = new EventSource('/events?k=' + key);
+  es.onmessage = e => add(JSON.parse(e.data));
+  // Aplikasi dibuka ulang: nomor urut mulai dari awal lagi.
+  es.onerror = () => { last = 0; list.replaceChildren(); queue.length = 0; };
+});
+setInterval(config, 2000);
+</script></body></html>

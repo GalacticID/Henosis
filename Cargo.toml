@@ -1,0 +1,48 @@
+[package]
+name = "henosis"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+description = "Aplikasi livestream all-in-one: LiveChat multi-platform untuk OBS"
+repository = "https://github.com/GalacticID/Henosis"
+
+# Nama file hasil build: Henosis.exe
+[[bin]]
+name = "Henosis"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "x11", "system_fonts", "clipboard"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs"] }
+tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "gzip"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+futures-util = { version = "0.3", features = ["sink"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+skrifa = "0.49"
+egui_system_font_provider = "0.38"
+qrcodegen = "1.8"
+piratetok-live-rs = "0.5"
+global-hotkey = "0.7"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+base64 = "0.22"
+sha2 = "0.10"
+hmac = "0.12"
+rand = "0.9"
+open = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["common-controls-v6"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation",
+    "Win32_Security_Cryptography", "Win32_Graphics_Dwm", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[build-dependencies]
+winresource = "0.1"

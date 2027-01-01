@@ -1,0 +1,12 @@
+name = "henosis-relay"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "CHANNEL"
+class_name = "Channel"
+
+# Paket gratis hanya mendukung Durable Object berbasis SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Channel"]

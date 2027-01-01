@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Henosis Chat</title>
+<style>
+@font-face{font-family:Montserrat;src:url(/font.ttf)}
+@font-face{font-family:Inter;src:url(/chat.ttf)}
+body{margin:0;font-family:NotoEmoji,Inter,Montserrat,Meiryo,"Yu Gothic UI",sans-serif;background:#050505;color:#fff;font-size:16px}
+header{position:sticky;top:0;background:#121116;display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid #000;z-index:1}
+header button{font:600 13px Montserrat,sans-serif;color:#fff;background:#1d1b23;border:0;border-radius:2em;padding:7px 14px}
+header button.on{background:#7b00c6}
+#s{margin-left:auto;font-size:12px;opacity:.8}
+.m{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #000;background:#0c0b0f;overflow-wrap:anywhere;line-height:1.45}
+.m:nth-child(even){background:#1c1b1f}
+.m.hi{box-shadow:inset 3px 0 var(--hi);background-image:linear-gradient(color-mix(in srgb,var(--hi) 12%,transparent),color-mix(in srgb,var(--hi) 12%,transparent))}
+.gifts .m:not(.gift),.bots .m:not(.bot),.nobots .m.bot{display:none}
+.t{min-width:0}.who{margin-right:6px;font-weight:600}.n{color:var(--name,#c4c7d4)}
+.a{display:inline-block;font-weight:700;font-size:13px;margin-right:6px;padding:0 8px;border-radius:2em;background:color-mix(in srgb,var(--gift,#ff9f43) 24%,transparent);color:var(--gift,#ff9f43)}
+.p{flex:none;width:18px;height:18px;margin-top:2px;object-fit:contain}.p.sys{text-align:center;border-radius:50%;background:#5a6478}
+.coin{width:14px;height:14px;margin-right:2px;vertical-align:-2px}
+.role,.emote,.giftimg,.gifticon{vertical-align:middle;object-fit:contain}.role{width:17px;height:17px;margin-right:4px}.emote{height:24px}.giftimg{height:28px}.gifticon{height:18px}.a .giftimg,.a .gifticon{margin-right:3px}.note{opacity:.62}
+.missing{font-size:13px}
+</style></head><body>
+<header><button id="all" class="on">Semua / All</button><button id="gift">Gift</button><button id="bot">Bot</button><span id="s">…</span></header>
+<div id="list"></div>
+<script src="/common.js"></script>
+<script>
+const list = document.getElementById('list'), s = document.getElementById('s');
+const tabs = {all: document.getElementById('all'), gift: document.getElementById('gift'), bot: document.getElementById('bot')};
+let unread = 0, last = 0, tab = 'all';
+// Tab Gift/Bot dan "sembunyikan bot di Semua" mengikuti pengaturan di aplikasi.
+function filterList() {
+  list.className = tab === 'gift' ? 'gifts' : tab === 'bot' ? 'bots' : style.hide_bots_in_all ? 'nobots' : '';
+}
+function syncTabs() {
+  tabs.gift.hidden = style.gift_tab === false;
+  tabs.bot.hidden = style.bot_tab === false;
+  if (tabs[tab].hidden) show('all'); else filterList();
+}
+function show(name) {
+  tab = name;
+  filterList();
+  for (const k in tabs) tabs[k].classList.toggle('on', k === name);
+  if (name === 'gift') { unread = 0; tabs.gift.textContent = 'Gift'; }
+  scrollTo(0, document.body.scrollHeight);
+}
+tabs.all.onclick = () => show('all');
+tabs.gift.onclick = () => show('gift');
+tabs.bot.onclick = () => show('bot');
+function add(m) {
+  if (m.seq <= last) return;
+  last = m.seq;
+  if (m.kind === 'delete') return removeRows(list, m.removed || []);
+  animate = style.animate !== false;
+  const stick = innerHeight + scrollY >= document.body.scrollHeight - 80;
+  const row = el('div', 'm ' + m.kind + (m.bot ? ' bot' : ''));
+  row.dataset.seq = m.seq;
+  const c = tint(m);
+  if (c) { row.classList.add('hi'); row.style.setProperty('--hi', c); }
+  const body = el('span', 't');
+  body.append(author(m));
+  if (m.kind === 'gift') body.append(pill(m), ' ');
+  body.append(content(m));
+  row.append(badge(m.platform), body);
+  list.append(row);
+  // Gift disimpan lebih lama supaya tidak tergeser chat.
+  const chats = [...list.children].filter(r => !r.classList.contains('gift'));
+  if (chats.length > 200) chats[0].remove();
+  if (m.kind === 'gift' && tab !== 'gift' && !m.backlog) tabs.gift.textContent = 'Gift (' + (++unread) + ')';
+  if (stick) scrollTo(0, document.body.scrollHeight);
+}
+loadStyle().then(() => {
+  syncTabs();
+  const es = new EventSource('/events?k=' + key);
+  es.onopen = () => { list.replaceChildren(); last = 0; s.textContent = '● live'; };
+  es.onerror = () => { s.textContent = '○ offline'; };
+  es.onmessage = e => add(JSON.parse(e.data));
+});
+setInterval(() => loadStyle().then(syncTabs), 5000);
+</script></body></html>
